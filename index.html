@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hiyoco ひらめき工房</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認できる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認できる。気に入ったアイデアにはハートをつけて、あとから一覧で見返せる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
    COLOUR yolk yellow band, white tray, dark brown ink, beak orange accent
    TYPE M PLUS Rounded 1c 800 for titles + Noto Sans JP for text
    LAYOUT laptop: yolk band with title+chick, controls panel left, hatched cards right; phone: title, chick, controls, cards */
-:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#17120a);--ink:light-dark(#2b1d0e,#f6ecd8);--mute:light-dark(#6f5a40,#bba98c);--yolk:light-dark(#ffc928,#e0a800);--yolk2:light-dark(#ffe38a,#3a2c08);--beak:light-dark(#f25c05,#ff8a3d);--card:light-dark(#ffffff,#221a0e);--line:light-dark(#ecdcb8,#3d3020);--chip:light-dark(#fff4cf,#2c220f)}
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#17120a);--ink:light-dark(#2b1d0e,#f6ecd8);--mute:light-dark(#6f5a40,#bba98c);--yolk:light-dark(#ffc928,#e0a800);--yolk2:light-dark(#ffe38a,#3a2c08);--beak:light-dark(#f25c05,#ff8a3d);--card:light-dark(#ffffff,#221a0e);--line:light-dark(#ecdcb8,#3d3020);--chip:light-dark(#fff4cf,#2c220f);--heart:light-dark(#e8365d,#ff6b88)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -56,7 +56,22 @@ input[type=range]{width:100%;accent-color:var(--beak);height:32px}
 .fresh .idea:nth-child(2){animation-delay:.08s}.fresh .idea:nth-child(3){animation-delay:.16s}.fresh .idea:nth-child(4){animation-delay:.24s}
 @keyframes hatch{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fresh .idea{animation:none}}
-.idea h3{font-size:21px;margin:0}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:start}
+.idea h3{font-size:21px;margin:0;padding-top:6px}
+.heart{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--heart);display:grid;place-items:center;cursor:pointer;padding:0}
+.heart svg{width:24px;height:24px}
+.heart path{fill:none;stroke:currentColor;stroke-width:2}
+.heart[aria-pressed=true]{background:color-mix(in srgb,var(--heart) 12%,var(--card));border-color:var(--heart)}
+.heart[aria-pressed=true] path{fill:currentColor}
+.heart.pop svg{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.heart.pop svg{animation:none}}
+.saved{font-size:13px;color:var(--mute);margin:-4px 0 0}
+.undo{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.undo button{font:inherit;font-size:14px;min-height:36px;border:0;background:none;color:var(--beak);font-weight:700;cursor:pointer;text-decoration:underline}
+.tabs .hn{color:var(--heart)}
+.hlink{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;margin:-8px 0 24px;border-radius:999px;border:0;background:#fff;color:#2b1d0e;cursor:pointer}
+.hlink .hn{color:#e8365d}
 .pitch{margin:0;font-weight:700}
 dl{margin:0;display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:4px 10px;font-size:14px}
 dt{color:var(--mute);white-space:nowrap}dd{margin:0}
@@ -96,6 +111,7 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
   <div>
     <h1><span class="nb">ひらめき工房</span> <span class="nb">hiyoco</span></h1>
     <p>キーワードと、あなたが大事にしたいことを選んでください。一人〜少人数で始められるスモールビジネスのタネが、初期費用と月商の目安つきで生まれます。キーワードは空でも大丈夫。</p>
+    <button type="button" class="hlink" id="hLink"><span class="hn">♥</span> ハートをつけたアイデア <span id="favN2">0</span></button>
   </div>
   <svg class="chick" viewBox="0 0 240 200" aria-hidden="true">
     <ellipse cx="124" cy="196" rx="92" ry="10" fill="#2b1d0e" opacity=".14"/>
@@ -140,7 +156,7 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
       <h2 id="ttl">生まれたアイデア</h2>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tNew" aria-selected="true">新着</button>
-        <button type="button" role="tab" id="tFav" aria-selected="false">お気に入り <span id="favN">0</span></button>
+        <button type="button" role="tab" id="tFav" aria-selected="false"><span class="hn">♥</span> ハート <span id="favN">0</span></button>
       </div>
     </div>
     <p class="note" id="note">下は見本です。条件を選んで「ピヨっとひらめく」を押してください。</p>
@@ -211,11 +227,11 @@ function card(i){
   const isFav=favs.some(f=>key(f)===key(i));
   const fit=Object.entries(i.fit||{}).filter(([k])=>LBL[k]).map(([k,v])=>{const n=Math.max(0,Math.min(5,Math.round(+v||0)));return `<div><span>${esc(LBL[k])}</span><span class="bar"><i style="width:${n*20}%"></i></span><b>${n}</b></div>`}).join('');
   return `<article class="idea" data-key="${esc(key(i))}">
-<h3>${esc(i.name)}</h3><p class="pitch">${esc(i.pitch)}</p>
+<div class="hd"><h3>${esc(i.name)}</h3><button type="button" class="heart" data-a="fav" aria-pressed="${isFav}" aria-label="${isFav?'ハートを外す':'ハートをつけて保存'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></button></div>${view==='fav'&&i.savedAt?`<p class="saved">${esc(i.savedAt)}に保存・分野：${esc(i.kw)}</p>`:''}<p class="pitch">${esc(i.pitch)}</p>
 <dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>初期費用</dt><dd>${esc(i.cost)}</dd><dt>月商の目安</dt><dd>${esc(i.monthly)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
 ${fit?`<div class="fit" aria-label="重視ポイントとの相性（5点満点）">${fit}</div>`:''}
 ${open.has(key(i))?planHTML(i):''}
-<div class="acts"><button type="button" class="step1" data-a="plan" aria-expanded="${open.has(key(i))}">${planBusy.has(key(i))?'考え中…':open.has(key(i))?'最初の一歩を閉じる':'最初の一歩'}</button><button type="button" data-a="fav" aria-pressed="${isFav}">${isFav?'★ 保存済み':'☆ お気に入り'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
+<div class="acts"><button type="button" class="step1" data-a="plan" aria-expanded="${open.has(key(i))}">${planBusy.has(key(i))?'考え中…':open.has(key(i))?'最初の一歩を閉じる':'最初の一歩'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
 function planHTML(i){
   if(!i.plan)return `<div class="plan"><p class="goal"><span class="egg"></span>ファーストアクションを考えています…</p></div>`;
   const k=key(i),d=done[k]||[],P=i.plan;
@@ -273,11 +289,11 @@ async function togglePlan(i){
 function render(fresh){
   $('out').classList.toggle('fresh',!!fresh);
   const list=view==='fav'?favs:current;
-  $('favN').textContent=favs.length;
+  $('favN').textContent=favs.length;$('favN2').textContent=favs.length;
   $('tNew').setAttribute('aria-selected',view==='new');$('tFav').setAttribute('aria-selected',view==='fav');
-  $('ttl').textContent=view==='fav'?'お気に入りのアイデア':'生まれたアイデア';
+  $('ttl').textContent=view==='fav'?'ハートをつけたアイデア':'生まれたアイデア';
   $('note').style.display=view==='new'&&current===SAMPLE_REF?'':'none';
-  $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだお気に入りはありません。気になるアイデアの「☆ お気に入り」を押すとここに残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
+  $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだハートをつけたアイデアはありません。いいなと思ったアイデアの右上の♡を押すと、ここにいつでも見返せるように残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
 }
 const SAMPLE_REF=current;
 $('out').addEventListener('change',e=>{
@@ -286,12 +302,20 @@ $('out').addEventListener('change',e=>{
   c.checked?d.add(n):d.delete(n);done[k]=[...d];store.set('hy-done',done);
   c.closest('li').classList.toggle('done',c.checked);const pg=c.closest('.plan').querySelector('.prog');pg.firstChild.textContent=pg.firstChild.textContent.replace(/^\d+/,d.size);
 });
-$('tNew').onclick=()=>{view='new';render()};$('tFav').onclick=()=>{view='fav';render()};
+$('hLink').onclick=()=>{view='fav';$('err').innerHTML='';render();$('ttl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('tNew').onclick=()=>{view='new';$('err').innerHTML='';render()};$('tFav').onclick=()=>{view='fav';$('err').innerHTML='';render()};
 
 $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
-  if(b.dataset.a==='fav'){const at=favs.findIndex(f=>key(f)===k);at>=0?favs.splice(at,1):favs.unshift(i);store.set('hy-favs',favs);render()}
+  if(b.dataset.a==='fav'){
+    const at=favs.findIndex(f=>key(f)===k);
+    if(at>=0){const [gone]=favs.splice(at,1);store.set('hy-favs',favs);
+      if(view==='fav'){$('err').innerHTML='<p class="err undo"><span>ハートを外しました</span><button type="button" id="undo">元に戻す</button></p>';$('undo').onclick=()=>{favs.splice(at,0,gone);store.set('hy-favs',favs);$('err').innerHTML='';render()}}
+      render()}
+    else{const d=new Date();i.savedAt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;favs.unshift(i);store.set('hy-favs',favs);render();
+      const h=[...$('out').querySelectorAll('.idea')].find(x=>x.dataset.key===k)?.querySelector('.heart');if(h){h.classList.add('pop');h.focus()}}
+  }
   if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n初期費用: ${i.cost}\n月商の目安: ${i.monthly}\n注意点: ${i.risk}`+(i.plan?`\n\n■ファーストアクション（ゴール: ${i.plan.goal}）\n`+i.plan.steps.map(s=>`・${s.when}: ${s.do}`).join('\n')+(i.plan.check.length?`\n始める前に確認: ${i.plan.check.join(' / ')}`:''):`\n最初の一歩: ${i.firstStep}`);try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
   if(b.dataset.a==='more'){generate(i)}
   if(b.dataset.a==='plan'&&!planBusy.has(k)){togglePlan(i)}
