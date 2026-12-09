@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hiyoco アイデア孵化器</title>
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、事業アイデアがカードとして孵化する。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful but useful: a thinking tool for would-be founders
+   IDEA an incubator tray: you set the conditions, ideas hatch from eggs as cards
+   PICTURE a hatching chick in the yolk band, then the tray of idea cards itself
+   COLOUR yolk yellow band, white tray, dark brown ink, beak orange accent
+   TYPE M PLUS Rounded 1c 800 for titles + Noto Sans JP for text
+   LAYOUT laptop: yolk band with title+chick, controls panel left, hatched cards right; phone: title, chick, controls, cards */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#17120a);--ink:light-dark(#2b1d0e,#f6ecd8);--mute:light-dark(#6f5a40,#bba98c);--yolk:light-dark(#ffc928,#e0a800);--yolk2:light-dark(#ffe38a,#3a2c08);--beak:light-dark(#f25c05,#ff8a3d);--card:light-dark(#ffffff,#221a0e);--line:light-dark(#ecdcb8,#3d3020);--chip:light-dark(#fff4cf,#2c220f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.hero{background:var(--yolk);color:#2b1d0e;padding:clamp(20px,3vw,36px) max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;overflow:hidden}
+.hero h1{font-size:clamp(30px,4.6vw,50px);margin:0 0 8px;text-wrap:balance}
+.nb{display:inline-block}
+.hero p{margin:0 0 24px;max-width:36em;font-size:16px}
+.chick{width:clamp(130px,20vw,230px);height:auto;display:block}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;position:sticky;top:16px}
+label.h,.h{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
+.sub{color:var(--mute);font-size:13px;font-weight:400;margin-left:6px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--beak)}
+.blk{margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 13px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip:focus-visible,button:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.kwrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kwrow button{font:inherit;font-size:13px;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 2px}
+input[type=range]{width:100%;accent-color:var(--beak);height:32px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.go{width:100%;font:800 18px "M PLUS Rounded 1c",sans-serif;min-height:54px;border:0;border-radius:14px;background:var(--beak);color:#fff;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--beak) 60%,#000)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--beak) 60%,#000)}
+.go[disabled]{opacity:.6;cursor:wait}
+.mode{font-size:13px;color:var(--mute);margin:10px 0 0;text-align:center}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:14px}
+.top h2{font-size:clamp(22px,2.6vw,30px);margin:0}
+.top .note{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px}
+.tabs button{font:inherit;font-size:14px;min-height:40px;padding:4px 14px;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--yolk2);border-color:var(--yolk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.fresh .idea{animation:hatch .5s cubic-bezier(.3,1.4,.5,1) both}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 18px 18px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.fresh .idea:nth-child(2){animation-delay:.08s}.fresh .idea:nth-child(3){animation-delay:.16s}.fresh .idea:nth-child(4){animation-delay:.24s}
+@keyframes hatch{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fresh .idea{animation:none}}
+.idea h3{font-size:21px;margin:0}
+.pitch{margin:0;font-weight:700}
+dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;font-size:14px}
+dt{color:var(--mute);white-space:nowrap}dd{margin:0}
+.fit{display:grid;gap:5px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+.fit div{display:grid;grid-template-columns:9em minmax(0,1fr) 1.6em;align-items:center;gap:8px}
+.bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;background:var(--yolk);border-radius:9px}
+.fit b{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.acts button{font:inherit;font-size:13px;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.acts button[aria-pressed=true]{background:var(--beak);border-color:var(--beak);color:#fff}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mute)}
+.err{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.egg{display:inline-block;width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yolk);vertical-align:-2px;margin-right:6px;animation:wob 1s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(14deg)}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) auto}.hero p{font-size:15px}.chick{width:110px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1><span class="nb">アイデア孵化器</span> <span class="nb">hiyoco</span></h1>
+    <p>キーワードと、あなたが大事にしたいことを選んでください。条件に合う新しいビジネスのタネが孵ります。キーワードは空でも大丈夫。</p>
+  </div>
+  <svg class="chick" viewBox="0 0 240 200" aria-hidden="true">
+    <ellipse cx="124" cy="196" rx="92" ry="10" fill="#2b1d0e" opacity=".14"/>
+    <circle cx="126" cy="82" r="56" fill="#ffe14d"/>
+    <path d="M126 26a56 56 0 0 1 50 30a60 60 0 0 0-92 6a56 56 0 0 1 42-36z" fill="#fff2a8"/>
+    <path d="M78 64q-4-26 16-34q-4 12 6 16q2-18 22-20q-8 14 2 22" fill="#ffd21f"/>
+    <circle cx="108" cy="78" r="7" fill="#2b1d0e"/><circle cx="110" cy="75" r="2.2" fill="#fff"/>
+    <circle cx="150" cy="78" r="7" fill="#2b1d0e"/><circle cx="152" cy="75" r="2.2" fill="#fff"/>
+    <circle cx="96" cy="96" r="7" fill="#ff9e7a" opacity=".7"/><circle cx="162" cy="96" r="7" fill="#ff9e7a" opacity=".7"/>
+    <path d="M118 92l11-3 11 3-11 10z" fill="#f25c05"/>
+    <path d="M46 116h160l-12 0q-4 60-68 76q-64-16-80-76z" fill="#fff"/>
+    <path d="M46 116l18-14 16 16 18-18 16 18 16-16 18 18 16-18 16 16 16-14 10 12z" fill="#fff"/>
+    <path d="M190 128q-6 44-64 64q46-22 50-64z" fill="#e9e1cf"/>
+    <path d="M46 116l18-14 16 16 18-18 16 18 16-16 18 18 16-18 16 16 16-14 10 12" fill="none" stroke="#2b1d0e" stroke-width="2.5" stroke-linejoin="round" opacity=".55"/>
+    <path d="M206 120q-4 64-80 72q-72-8-80-76" fill="none" stroke="#2b1d0e" stroke-width="2.5" opacity=".55"/>
+    <path d="M20 40l8 4M30 22l2 9M14 62l9-1" stroke="#2b1d0e" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  </svg>
+</header>
+
+<main>
+  <form class="panel" id="f" autocomplete="off">
+    <div class="blk">
+      <label class="h" for="kw">キーワード<span class="sub">任意</span></label>
+      <input type="text" id="kw" placeholder="例：ペット、サウナ、地方の空き家">
+      <div class="kwrow" id="kwHints"></div>
+    </div>
+    <div class="blk">
+      <span class="h">重視すること<span class="sub">いくつでも</span></span>
+      <div class="chips" id="pri"></div>
+    </div>
+    <div class="blk">
+      <label class="h" for="wild">発想の振れ幅</label>
+      <input type="range" id="wild" min="0" max="4" step="1" value="2">
+      <div class="ends"><span>堅実</span><span>ふつう</span><span>奇抜</span></div>
+    </div>
+    <button class="go" id="go" type="submit">アイデアを孵す</button>
+    <p class="mode" id="mode">内蔵の発想エンジンで生成します</p>
+  </form>
+
+  <section aria-live="polite">
+    <div class="top">
+      <h2 id="ttl">孵ったアイデア</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tNew" aria-selected="true">新着</button>
+        <button type="button" role="tab" id="tFav" aria-selected="false">お気に入り <span id="favN">0</span></button>
+      </div>
+    </div>
+    <p class="note" id="note">下は見本です。条件を選んで「アイデアを孵す」を押してください。</p>
+    <div id="err"></div>
+    <div class="grid" id="out"></div>
+  </section>
+</main>
+
+<script>
+{
+const PRI=[
+ {k:'cheap',l:'少ない資金で始めたい'},{k:'fast',l:'早く収益化したい'},{k:'scale',l:'大きく伸ばしたい'},
+ {k:'social',l:'社会の役に立ちたい'},{k:'solo',l:'一人でできる'},{k:'side',l:'副業として'},
+ {k:'local',l:'地域に根ざす'},{k:'tech',l:'テクノロジーを使う'},{k:'eco',l:'環境にやさしい'},
+ {k:'fun',l:'自分が楽しめる'},{k:'lowrisk',l:'リスクを抑えたい'},{k:'unique',l:'他にない独自性'}];
+const LBL=Object.fromEntries(PRI.map(p=>[p.k,p.l]));
+const DOMAINS=['ペット','子育て','高齢者','地方の空き家','睡眠','サウナ','古着','留学生','農家','中小企業の経理','ひとり暮らし','推し活','介護職','釣り','防災','コーヒー','ボードゲーム','保護猫','在宅ワーカー','銭湯','発酵食品','中古楽器','受験生','キャンプ'];
+/* each pattern: name, pitch, target, revenue, step, risk, scores 0-5 per priority, wild level 0-4 */
+const PAT=[
+ {n:'{k}の定期便',p:'{k}好きが毎月ワクワクできるセレクトを届けるサブスク。',t:'{k}に関心はあるが選ぶ時間がない人',r:'月額課金（2,980円〜）',s:'SNSで予約を30人集めてから初回を手作業で発送する',x:'在庫と解約率',w:1,sc:{cheap:3,fast:4,scale:3,social:1,solo:4,side:4,local:1,tech:1,eco:1,fun:4,lowrisk:3,unique:2}},
+ {n:'{k}マッチング',p:'{k}で困っている人と、助けられる人を地域でつなぐ掲示板アプリ。',t:'{k}の担い手不足に悩む人と、空き時間のある人',r:'成約手数料10〜15%',s:'LINEオープンチャットで手動マッチングを1か月回す',x:'最初の利用者集め（鶏と卵問題）',w:2,sc:{cheap:3,fast:2,scale:5,social:4,solo:2,side:2,local:4,tech:4,eco:2,fun:2,lowrisk:3,unique:3}},
+ {n:'{k}体験ワークショップ',p:'{k}を週末2時間で体験できる少人数の講座。',t:'新しい趣味を探している20〜40代',r:'参加費（1人4,000円前後）と物販',s:'レンタルスペースで初回6名の体験会を開く',x:'集客が季節に左右される',w:0,sc:{cheap:4,fast:5,scale:1,social:2,solo:4,side:5,local:5,tech:0,eco:2,fun:5,lowrisk:5,unique:2}},
+ {n:'AI {k}コンシェルジュ',p:'{k}についての相談にAIが24時間答え、必要なら専門家に引き継ぐ。',t:'{k}について誰に聞けばいいか分からない人',r:'フリーミアム＋専門家相談の紹介料',s:'よくある質問50件を集め、ノーコードで試作して10人に使ってもらう',x:'回答の正確さと責任範囲',w:2,sc:{cheap:3,fast:2,scale:5,social:3,solo:4,side:3,local:0,tech:5,eco:1,fun:3,lowrisk:2,unique:3}},
+ {n:'{k}のアップサイクル工房',p:'捨てられる{k}まわりの素材を、欲しくなる商品に作り変える。',t:'環境意識が高く、一点ものが好きな人',r:'商品販売とオーダーメイド',s:'廃材を10点仕入れて試作し、ハンドメイドサイトに出品する',x:'素材の安定調達',w:2,sc:{cheap:4,fast:3,scale:1,social:4,solo:4,side:4,local:3,tech:0,eco:5,fun:4,lowrisk:4,unique:4}},
+ {n:'{k}専門の代行サービス',p:'面倒な{k}関連の手続きや作業を丸ごと引き受ける。',t:'忙しい共働き世帯や中小企業',r:'作業単価＋月額プラン',s:'知人3人の依頼を格安で受けて作業マニュアルを作る',x:'作業者の確保と品質のばらつき',w:0,sc:{cheap:5,fast:5,scale:2,social:2,solo:3,side:4,local:4,tech:1,eco:1,fun:1,lowrisk:5,unique:1}},
+ {n:'{k}データ見える化',p:'{k}に関するバラバラな情報を集め、比較・予測できるダッシュボードにする。',t:'{k}に関わる事業者や自治体',r:'法人向けSaaS（月3〜10万円）',s:'業界の人5人に今の困りごとをヒアリングする',x:'データの入手と営業期間の長さ',w:1,sc:{cheap:2,fast:1,scale:5,social:3,solo:3,side:1,local:2,tech:5,eco:2,fun:2,lowrisk:2,unique:3}},
+ {n:'{k}シェアスペース',p:'{k}のための道具と場所を、時間単位で借りられるようにする。',t:'{k}をやりたいが自宅に場所がない人',r:'時間貸し＋会員プラン',s:'週末だけ既存店舗を間借りして需要を測る',x:'初期の家賃・設備費',w:1,sc:{cheap:1,fast:3,scale:2,social:3,solo:2,side:2,local:5,tech:1,eco:4,fun:4,lowrisk:2,unique:2}},
+ {n:'{k}コミュニティ運営',p:'{k}好きが集まる有料オンラインコミュニティとオフ会。',t:'周りに{k}仲間がいない人',r:'月額会費（980円〜）とイベント参加費',s:'Xで{k}の発信を続け、無料Discordを立ち上げる',x:'運営者の熱量に依存する',w:1,sc:{cheap:5,fast:3,scale:3,social:3,solo:5,side:5,local:1,tech:2,eco:1,fun:5,lowrisk:5,unique:2}},
+ {n:'{k}×旅行のツアー',p:'{k}をテーマに地方をめぐる、少人数の体験型ツアー。',t:'ありきたりな観光に飽きた人、訪日客',r:'ツアー代金（1泊2日 3〜5万円）',s:'旅行会社と組んでモニターツアーを1本催行する',x:'天候・催行人数のリスク',w:2,sc:{cheap:2,fast:3,scale:2,social:3,solo:2,side:3,local:5,tech:1,eco:3,fun:5,lowrisk:2,unique:4}},
+ {n:'{k}の逆張りブランド',p:'業界の常識を一つひっくり返した{k}ブランドを立ち上げる。',t:'既存の{k}商品にうんざりしている層',r:'D2C販売とコラボ',s:'「常識の逆」を3案つくり、SNSで反応が一番大きいものを試作する',x:'話題性が一過性で終わる',w:4,sc:{cheap:2,fast:2,scale:4,social:1,solo:3,side:2,local:1,tech:1,eco:2,fun:5,lowrisk:1,unique:5}},
+ {n:'{k}ゲーミフィケーション',p:'{k}をゲームにして、続けると報酬がもらえる仕組みにする。',t:'{k}を続けたいのに三日坊主になる人',r:'アプリ課金と企業スポンサー',s:'紙のスタンプカードで2週間の実験をする',x:'飽きられる速さ',w:3,sc:{cheap:3,fast:1,scale:5,social:3,solo:3,side:2,local:1,tech:5,eco:2,fun:5,lowrisk:2,unique:4}},
+ {n:'{k}の移動販売',p:'軽トラ1台で{k}を必要な場所まで届けに行く。',t:'買い物に出づらい地域の住民',r:'売上＋自治体の委託',s:'商店街の空き地で週1回、3か月出店する',x:'車両費と天候',w:1,sc:{cheap:3,fast:4,scale:1,social:5,solo:4,side:3,local:5,tech:0,eco:2,fun:3,lowrisk:3,unique:3}},
+ {n:'{k}の学び直し講座',p:'大人が{k}を体系的に学べる、短期集中のオンライン講座。',t:'キャリアに{k}の知識を足したい社会人',r:'受講料（3〜8万円）と法人研修',s:'無料ウェビナーを開いて、受講希望者リストを作る',x:'講師の信頼性の示し方',w:0,sc:{cheap:5,fast:4,scale:4,social:3,solo:4,side:4,local:0,tech:2,eco:1,fun:3,lowrisk:4,unique:2}},
+ {n:'{k}の匿名相談所',p:'{k}について身近な人に言えない悩みを、匿名で聞いてもらえる場。',t:'{k}のことで孤立しがちな人',r:'寄付・相談料・自治体連携',s:'週1回の夜にオンライン相談枠を試験的に開く',x:'相談員の負担と継続資金',w:2,sc:{cheap:4,fast:1,scale:2,social:5,solo:3,side:3,local:3,tech:2,eco:1,fun:2,lowrisk:4,unique:3}},
+ {n:'{k}の未来予報',p:'{k}の価格や混雑を予測し、ベストなタイミングを通知する。',t:'{k}でいつも損をしている気がする人',r:'有料プランとアフィリエイト',s:'過去データを手で集め、予測をメルマガで配って精度を測る',x:'予測が外れたときの信頼低下',w:3,sc:{cheap:3,fast:2,scale:5,social:1,solo:4,side:3,local:0,tech:5,eco:2,fun:3,lowrisk:2,unique:4}},
+ {n:'{k}の物々交換市',p:'お金を使わず{k}を交換できる、ポイント制の交換会。',t:'モノを捨てたくない節約志向の家族',r:'出店料と協賛',s:'公民館で第1回の交換会を開く',x:'収益の薄さ',w:2,sc:{cheap:5,fast:2,scale:2,social:4,solo:3,side:4,local:5,tech:1,eco:5,fun:4,lowrisk:5,unique:3}},
+ {n:'{k}のための保険・保証',p:'{k}ならではのトラブルを小口で保証するプラン。',t:'{k}に挑戦したいが失敗が怖い人',r:'保証料（月数百円）',s:'既存の保険代理店と組んで需要を聞く',x:'法規制と損失リスク',w:3,sc:{cheap:1,fast:1,scale:5,social:3,solo:1,side:1,local:1,tech:3,eco:1,fun:1,lowrisk:1,unique:5}},
+ {n:'{k}劇場',p:'{k}を題材にした演劇・ライブ・展示を組み合わせた没入型イベント。',t:'体験にお金を使う若い層',r:'チケット販売とグッズ',s:'小劇場で30分の試作公演を2回打つ',x:'動員の読めなさ',w:4,sc:{cheap:2,fast:3,scale:2,social:2,solo:1,side:2,local:4,tech:1,eco:1,fun:5,lowrisk:1,unique:5}},
+ {n:'{k}のお試しレンタル',p:'買う前に{k}関連の道具を1週間試せるレンタルサービス。',t:'高い買い物で失敗したくない人',r:'レンタル料と購入時の紹介料',s:'自分の手持ち品3点をメルカリ相場で貸し出してみる',x:'破損と返却遅れ',w:1,sc:{cheap:3,fast:4,scale:3,social:2,solo:4,side:4,local:2,tech:2,eco:5,fun:3,lowrisk:3,unique:2}}];
+const SAMPLE={kw:'銭湯',pri:['local','fun','cheap'],ideas:[
+ {name:'銭湯のアップサイクル工房',pitch:'廃業した銭湯のタイルや下駄箱札を、欲しくなる雑貨に作り変える。',target:'レトロ好きと地元のファン',revenue:'雑貨販売とオーダー品',firstStep:'閉業予定の銭湯2軒に素材を譲ってもらえるか聞く',risk:'素材の安定調達',fit:{local:4,fun:4,cheap:4}},
+ {name:'銭湯×旅行のツアー',pitch:'一日で下町の名銭湯を3軒めぐり、湯上がりの食べ歩きまで案内する。',target:'訪日客とサウナ・銭湯好き',revenue:'ツアー代金（1人8,000円）',firstStep:'知人6人とモニターツアーを催行して所要時間を測る',risk:'天候と銭湯の定休日',fit:{local:5,fun:5,cheap:3}},
+ {name:'銭湯コミュニティ運営',pitch:'「推し銭湯」を持つ人が集まり、湯巡りの記録とオフ会を楽しむ会員制コミュニティ。',target:'周りに銭湯仲間がいない人',revenue:'月額会費（780円）とイベント参加費',firstStep:'無料Discordを立ち上げて、月1回の湯巡りを始める',risk:'運営者の熱量に依存する',fit:{local:3,fun:5,cheap:5}}]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sel=new Set(store.get('hy-pri',['cheap','fun']));
+let favs=store.get('hy-favs',[]);
+let current=SAMPLE.ideas.map(i=>({...i,kw:SAMPLE.kw}));
+let view='new',sample=null,busy=false;
+
+$('kw').value=store.get('hy-kw','');
+$('wild').value=store.get('hy-wild',2);
+function drawChips(){$('pri').innerHTML=PRI.map(p=>`<button type="button" class="chip" data-k="${p.k}" aria-pressed="${sel.has(p.k)}">${p.l}</button>`).join('')}
+function hints(){const a=[...DOMAINS].sort(()=>Math.random()-.5).slice(0,4);$('kwHints').innerHTML='<span class="sub" style="margin:0">ヒント:</span>'+a.map(d=>`<button type="button" data-kw="${esc(d)}">${esc(d)}</button>`).join('')}
+drawChips();hints();
+
+$('pri').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute('aria-pressed',sel.has(k));store.set('hy-pri',[...sel])});
+$('kwHints').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('kw').value=b.dataset.kw;store.set('hy-kw',b.dataset.kw)});
+$('kw').addEventListener('input',()=>store.set('hy-kw',$('kw').value));
+$('wild').addEventListener('input',()=>store.set('hy-wild',+$('wild').value));
+
+function key(i){return (i.kw||'')+'|'+i.name}
+function card(i){
+  const isFav=favs.some(f=>key(f)===key(i));
+  const fit=Object.entries(i.fit||{}).filter(([k])=>LBL[k]).map(([k,v])=>{const n=Math.max(0,Math.min(5,Math.round(+v||0)));return `<div><span>${esc(LBL[k])}</span><span class="bar"><i style="width:${n*20}%"></i></span><b>${n}</b></div>`}).join('');
+  return `<article class="idea" data-key="${esc(key(i))}">
+<h3>${esc(i.name)}</h3><p class="pitch">${esc(i.pitch)}</p>
+<dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>最初の一歩</dt><dd>${esc(i.firstStep)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
+${fit?`<div class="fit" aria-label="重視ポイントとの相性（5点満点）">${fit}</div>`:''}
+<div class="acts"><button type="button" data-a="fav" aria-pressed="${isFav}">${isFav?'★ 保存済み':'☆ お気に入り'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
+function render(fresh){
+  $('out').classList.toggle('fresh',!!fresh);
+  const list=view==='fav'?favs:current;
+  $('favN').textContent=favs.length;
+  $('tNew').setAttribute('aria-selected',view==='new');$('tFav').setAttribute('aria-selected',view==='fav');
+  $('ttl').textContent=view==='fav'?'お気に入りのアイデア':'孵ったアイデア';
+  $('note').style.display=view==='new'&&current===SAMPLE_REF?'':'none';
+  $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだお気に入りはありません。気になるアイデアの「☆ お気に入り」を押すとここに残ります。':'条件を選んで「アイデアを孵す」を押してください。'}</div>`;
+}
+const SAMPLE_REF=current;
+$('tNew').onclick=()=>{view='new';render()};$('tFav').onclick=()=>{view='fav';render()};
+
+$('out').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
+  if(b.dataset.a==='fav'){const at=favs.findIndex(f=>key(f)===k);at>=0?favs.splice(at,1):favs.unshift(i);store.set('hy-favs',favs);render()}
+  if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n最初の一歩: ${i.firstStep}\n注意点: ${i.risk}`;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
+  if(b.dataset.a==='more'){generate(i)}
+});
+
+/* built-in engine: weight patterns by selected priorities and wildness */
+function local(kw,pri,wild,base){
+  const k=kw||DOMAINS[Math.floor(Math.random()*DOMAINS.length)];
+  const scored=PAT.map(p=>{let s=pri.length?pri.reduce((a,q)=>a+p.sc[q],0)/pri.length:2.5;s-=Math.abs(p.w-wild)*.7;return{p,s:s+Math.random()*1.6}}).sort((a,b)=>b.s-a.s);
+  const pick=base?scored.filter(x=>x.p.n.replace('{k}',k)!==base.name).slice(0,3):scored.slice(0,4);
+  const f=s=>s.replaceAll('{k}',k);
+  const fitKeys=pri.length?pri:['cheap','fast','scale'];
+  return {kw:k,ideas:pick.map(({p})=>({kw:k,name:f(p.n),pitch:f(p.p),target:f(p.t),revenue:p.r,firstStep:f(p.s),risk:p.x,fit:Object.fromEntries(fitKeys.map(q=>[q,p.sc[q]]))}))};
+}
+
+async function viaClaude(kw,pri,wild,base){
+  const W=['手堅く実績のある','現実的な','少しひねりのある','意外性のある','常識外れで大胆な'][wild];
+  const keys=pri.length?pri:['cheap','fast','scale'];
+  const prompt=`あなたは日本の起業支援のプロです。新しいビジネスアイデアを日本語で提案してください。
+キーワード: ${kw||'（指定なし。意外な分野を自由に選んでください）'}
+本人が重視すること: ${pri.length?pri.map(k=>LBL[k]).join('、'):'特になし'}
+発想の方向性: ${W}アイデア
+${base?`次のアイデアを深掘りし、派生・発展させた別案を3つ出してください: ${base.name}（${base.pitch}）`:'互いに異なるアイデアを4つ出してください。'}
+具体的な顧客、価格の目安、明日できる一歩を含めてください。
+JSONのみで答えてください: {"keyword":"使った分野","ideas":[{"name":"20字以内の名前","pitch":"60字以内の一文","target":"具体的な顧客","revenue":"収益モデルと価格の目安","firstStep":"最初の一歩","risk":"最大の注意点","fit":{${keys.map(k=>`"${k}":0〜5の整数`).join(',')}}}]}
+fitのキーの意味: ${keys.map(k=>k+'='+LBL[k]).join('、')}`;
+  let v;
+  try{v=await sample.json(prompt,{modelTier:'default'})}catch(e){if(e&&e.text){v=JSON.parse(e.text.slice(e.text.indexOf('{'),e.text.lastIndexOf('}')+1))}else throw e}
+  if(!v||!Array.isArray(v.ideas)||!v.ideas.length)throw {code:'bad'};
+  const k=String(v.keyword||kw||'');
+  return {kw:k,ideas:v.ideas.slice(0,4).map(i=>({kw:k,name:String(i.name||''),pitch:String(i.pitch||''),target:String(i.target||''),revenue:String(i.revenue||''),firstStep:String(i.firstStep||''),risk:String(i.risk||''),fit:i.fit&&typeof i.fit==='object'?i.fit:{}}))};
+}
+
+async function generate(base){
+  if(busy)return;busy=true;
+  const kw=base?base.kw:$('kw').value.trim(),pri=[...sel],wild=+$('wild').value;
+  $('go').disabled=true;$('go').innerHTML='<span class="egg"></span>孵化中…';$('err').innerHTML='';
+  view='new';
+  let res;
+  if(sample){try{res=await viaClaude(kw,pri,wild,base)}catch(e){
+    if(e&&e.code==='not_granted'){sample=null;$('mode').textContent='内蔵の発想エンジンで生成します'}
+    $('err').innerHTML=`<p class="err">${e&&e.code==='rate_limited'?'混み合っているため、':''}AIでの生成に失敗したので内蔵エンジンの結果を表示しています。</p>`}}
+  if(!res)res=local(kw,pri,wild,base);
+  current=res.ideas;
+  if(!kw&&!base)$('err').innerHTML+=`<p class="err">キーワードなしなので「${esc(res.kw)}」の分野で考えました。</p>`;
+  render(true);
+  $('go').disabled=false;$('go').textContent='アイデアを孵す';busy=false;
+  if(innerWidth<820)$('ttl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();hints();generate(null)});
+
+render();
+window.claude?.use?.('sample').then(s=>{if(s){sample=s;$('mode').textContent='Claude が条件に合わせて考えます'}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
