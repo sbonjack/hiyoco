@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hiyoco ひらめき工房</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認できる。気に入ったアイデアにはハートをつけて、あとから一覧で見返せる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認でき、「チャットで検討」でアイデアの内容をClaudeのチャットに渡して検討を続けられる。気に入ったアイデアにはハートをつけて、あとから一覧で見返せる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,9 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
 .plan .chk b{display:block;margin-bottom:2px}
 .plan .chk ul{margin:0;padding-left:1.2em}
 .plan .prog{font-size:13px;color:var(--mute);margin:8px 0 0}
+.acts .chat{display:inline-flex;align-items:center;font-size:13px;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700}
+.acts .chat::before{content:"";width:14px;height:12px;margin-right:6px;border-radius:4px 4px 4px 1px;background:var(--beak)}
+.acts .chat:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
 .empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mute)}
 .err{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .egg{display:inline-block;width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yolk);vertical-align:-2px;margin-right:6px;animation:wob 1s ease-in-out infinite}
@@ -231,7 +234,7 @@ function card(i){
 <dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>初期費用</dt><dd>${esc(i.cost)}</dd><dt>月商の目安</dt><dd>${esc(i.monthly)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
 ${fit?`<div class="fit" aria-label="重視ポイントとの相性（5点満点）">${fit}</div>`:''}
 ${open.has(key(i))?planHTML(i):''}
-<div class="acts"><button type="button" class="step1" data-a="plan" aria-expanded="${open.has(key(i))}">${planBusy.has(key(i))?'考え中…':open.has(key(i))?'最初の一歩を閉じる':'最初の一歩'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
+<div class="acts"><button type="button" class="step1" data-a="plan" aria-expanded="${open.has(key(i))}">${planBusy.has(key(i))?'考え中…':open.has(key(i))?'最初の一歩を閉じる':'最初の一歩'}</button><a class="chat" href="${esc(chatURL(i))}" target="_blank" rel="noopener" data-chat="1">チャットで検討</a><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
 function planHTML(i){
   if(!i.plan)return `<div class="plan"><p class="goal"><span class="egg"></span>ファーストアクションを考えています…</p></div>`;
   const k=key(i),d=done[k]||[],P=i.plan;
@@ -296,6 +299,8 @@ function render(fresh){
   $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだハートをつけたアイデアはありません。いいなと思ったアイデアの右上の♡を押すと、ここにいつでも見返せるように残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
 }
 const SAMPLE_REF=current;
+function chatPrompt(i){return `次のスモールビジネスのアイデアを一緒に検討したいです。まず強み・弱み・最初に確かめるべき仮説を短く整理してください。そのあと、私の状況（使える時間、予算、住んでいる地域、得意なこと）を質問しながら、実行できる形に具体化するのを手伝ってください。\n\n`+ideaText(i)}
+function chatURL(i){return 'https://claude.ai/new?q='+encodeURIComponent(chatPrompt(i))}
 function ideaText(i){return `【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n初期費用: ${i.cost}\n月商の目安: ${i.monthly}\n注意点: ${i.risk}`+(i.plan?`\n\n■ファーストアクション（ゴール: ${i.plan.goal}）\n`+i.plan.steps.map(s=>`・${s.when}: ${s.do}`).join('\n')+(i.plan.check.length?`\n始める前に確認: ${i.plan.check.join(' / ')}`:''):`\n最初の一歩: ${i.firstStep}`);}
 $('out').addEventListener('change',e=>{
   const c=e.target.closest('input[data-step]');if(!c)return;
@@ -307,6 +312,8 @@ $('hLink').onclick=()=>{view='fav';$('err').innerHTML='';render();$('ttl').scrol
 $('tNew').onclick=()=>{view='new';$('err').innerHTML='';render()};$('tFav').onclick=()=>{view='fav';$('err').innerHTML='';render()};
 
 $('out').addEventListener('click',async e=>{
+  const ch=e.target.closest('a[data-chat]');
+  if(ch){const k=ch.closest('.idea').dataset.key,i=(view==='fav'?favs:current).find(x=>key(x)===k);if(i){try{await navigator.clipboard.writeText(chatPrompt(i))}catch(err){}}return}
   const b=e.target.closest('button[data-a]');if(!b)return;
   const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
   if(b.dataset.a==='fav'){
