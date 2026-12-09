@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hiyoco ひらめき工房</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認できる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,22 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
 .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
 .acts button{font:inherit;font-size:13px;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .acts button[aria-pressed=true]{background:var(--beak);border-color:var(--beak);color:#fff}
+.acts{flex-wrap:wrap}
+.acts .step1{background:var(--yolk);border-color:var(--yolk);color:#2b1d0e;font-weight:700}
+.acts .step1[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.plan{background:var(--chip);border-radius:14px;padding:14px 14px 10px;font-size:14px}
+.plan h4{font:800 16px "M PLUS Rounded 1c",sans-serif;margin:0 0 4px}
+.plan .goal{margin:0 0 10px;color:var(--mute)}
+.plan ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;cursor:pointer;align-items:start}
+.plan input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--beak)}
+.plan .when{display:inline-block;font-weight:700;color:var(--beak);white-space:nowrap;margin-right:6px}
+.plan .tip{display:block;color:var(--mute);font-size:13px}
+.plan li.done .do{text-decoration:line-through;opacity:.6}
+.plan .chk{margin:10px 0 0;padding:8px 0 0;border-top:1px dashed var(--line)}
+.plan .chk b{display:block;margin-bottom:2px}
+.plan .chk ul{margin:0;padding-left:1.2em}
+.plan .prog{font-size:13px;color:var(--mute);margin:8px 0 0}
 .empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mute)}
 .err{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .egg{display:inline-block;width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yolk);vertical-align:-2px;margin-right:6px;animation:wob 1s ease-in-out infinite}
@@ -176,6 +192,8 @@ let sel=new Set(store.get('hy-pri',['cheap','fun']).filter(k=>PRI.some(p=>p.k===
 let favs=store.get('hy-favs',[]);
 let current=SAMPLE.ideas.map(i=>({...i,kw:SAMPLE.kw}));
 let view='new',sample=null,busy=false;
+const open=new Set(),planBusy=new Set();
+let done=store.get('hy-done',{});
 
 $('kw').value=store.get('hy-kw','');
 $('wild').value=store.get('hy-wild',2);
@@ -194,9 +212,64 @@ function card(i){
   const fit=Object.entries(i.fit||{}).filter(([k])=>LBL[k]).map(([k,v])=>{const n=Math.max(0,Math.min(5,Math.round(+v||0)));return `<div><span>${esc(LBL[k])}</span><span class="bar"><i style="width:${n*20}%"></i></span><b>${n}</b></div>`}).join('');
   return `<article class="idea" data-key="${esc(key(i))}">
 <h3>${esc(i.name)}</h3><p class="pitch">${esc(i.pitch)}</p>
-<dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>初期費用</dt><dd>${esc(i.cost)}</dd><dt>月商の目安</dt><dd>${esc(i.monthly)}</dd><dt>最初の一歩</dt><dd>${esc(i.firstStep)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
+<dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>初期費用</dt><dd>${esc(i.cost)}</dd><dt>月商の目安</dt><dd>${esc(i.monthly)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
 ${fit?`<div class="fit" aria-label="重視ポイントとの相性（5点満点）">${fit}</div>`:''}
-<div class="acts"><button type="button" data-a="fav" aria-pressed="${isFav}">${isFav?'★ 保存済み':'☆ お気に入り'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
+${open.has(key(i))?planHTML(i):''}
+<div class="acts"><button type="button" class="step1" data-a="plan" aria-expanded="${open.has(key(i))}">${planBusy.has(key(i))?'考え中…':open.has(key(i))?'最初の一歩を閉じる':'最初の一歩'}</button><button type="button" data-a="fav" aria-pressed="${isFav}">${isFav?'★ 保存済み':'☆ お気に入り'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
+function planHTML(i){
+  if(!i.plan)return `<div class="plan"><p class="goal"><span class="egg"></span>ファーストアクションを考えています…</p></div>`;
+  const k=key(i),d=done[k]||[],P=i.plan;
+  const steps=P.steps.map((st,n)=>`<li class="${d.includes(n)?'done':''}"><label><input type="checkbox" data-step="${n}" ${d.includes(n)?'checked':''}><span><span class="when">${esc(st.when)}</span><span class="do">${esc(st.do)}</span>${st.tip?`<span class="tip">${esc(st.tip)}</span>`:''}</span></label></li>`).join('');
+  return `<div class="plan"><h4>実現へのファーストアクション</h4><p class="goal">ゴール：${esc(P.goal)}</p><ol>${steps}</ol>
+${P.check&&P.check.length?`<div class="chk"><b>始める前に確認</b><ul>${P.check.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}
+<p class="prog">${d.length} / ${P.steps.length} 完了${P.src==='local'?'・内蔵エンジンの一般的な手順です':''}</p></div>`;
+}
+function localPlan(i){
+  const t=i.name+i.pitch+i.revenue,c=['個人事業の開業届（税務署・開業から1か月以内が目安）と青色申告の申請'];
+  if(/カフェ|屋台|食|パン|菓子|コーヒー|ドリンク|酒|野菜|発酵/.test(t))c.push('食品を出すなら保健所の営業許可と食品衛生責任者の資格');
+  if(/移動販売/.test(t))c.push('移動販売の営業許可と出店場所の使用許可');
+  if(/ツアー|旅行/.test(t))c.push('交通や宿を手配する場合は旅行業登録が要るか（案内だけなら不要なことが多い）');
+  if(/レンタル|古着|中古|交換|おすそわけ/.test(t))c.push('中古品を仕入れて売る・貸すなら古物商許可（警察署）');
+  if(/酒/.test(t))c.push('お酒を売るなら酒類販売業免許');
+  if(/ペット|猫|犬/.test(t))c.push('動物を扱うなら第一種動物取扱業の登録');
+  if(/出張|代行|お助け/.test(t))c.push('お客さんの家で作業する場合の損害賠償保険');
+  c.push('副業なら勤務先の就業規則（副業の可否）');
+  return {src:'local',goal:'1か月後に、お金を払ってくれたお客さんが1人以上いる状態',steps:[
+    {when:'今日',do:`「${i.target}」に当てはまる知り合いを5人書き出し、今困っていることと「いくらなら払うか」を聞くメッセージを送る`,tip:'15分でできます。売り込みではなく相談の形で聞くのがコツ'},
+    {when:'3日以内',do:'似たサービスやお店を3つ探し、価格・内容・口コミを表にまとめる',tip:'自分ならではの違いを一文で書けるようにする'},
+    {when:'1週間以内',do:i.firstStep,tip:'完璧より「小さく・早く」。手作業や借り物で十分'},
+    {when:'2週間以内',do:`価格を仮決めし（${i.revenue}）、SNSアカウントか申込フォームを作って最初の10人を募る`,tip:'申込が来なければ、価格か伝え方を変えてもう一度'},
+    {when:'1か月以内',do:'初回を実施して感想を聞き、続けるか・何を変えるかを決める',tip:`初期費用（${i.cost}）を何か月で取り戻せそうかを判断の目安に`}],check:c};
+}
+async function claudePlan(i){
+  const prompt=`あなたは日本のスモールビジネスの開業支援のプロです。次のアイデアを実現するために、本人が今日から1か月でやるべきファーストアクションを提案してください。
+アイデア: ${i.name}
+概要: ${i.pitch}
+顧客: ${i.target}
+稼ぎ方: ${i.revenue}
+初期費用: ${i.cost}
+最初の一歩の候補: ${i.firstStep}
+条件: 個人で実行できる具体的な行動にする（誰に・何を・どれだけ）。順番は「今日」「3日以内」「1週間以内」「2週間以内」「1か月以内」の5つ。日本で必要になりうる届出・許可・確認事項も挙げる（不確かなものは「〜か確認」と書く）。
+JSONのみで答えてください: {"goal":"1か月後に目指す状態（40字以内）","steps":[{"when":"今日","do":"具体的な行動（60字以内）","tip":"コツや判断基準（40字以内）"}],"check":["始める前に確認すること"]}`;
+  let v;
+  try{v=await sample.json(prompt,{modelTier:'default'})}catch(e){if(e&&e.text){v=JSON.parse(e.text.slice(e.text.indexOf('{'),e.text.lastIndexOf('}')+1))}else throw e}
+  if(!v||!Array.isArray(v.steps)||!v.steps.length)throw {code:'bad'};
+  return {src:'claude',goal:String(v.goal||''),steps:v.steps.slice(0,7).map(s=>({when:String(s.when||''),do:String(s.do||''),tip:String(s.tip||'')})),check:Array.isArray(v.check)?v.check.slice(0,6).map(String):[]};
+}
+async function togglePlan(i){
+  const k=key(i);
+  if(open.has(k)){open.delete(k);render();return}
+  open.add(k);
+  if(!i.plan){
+    planBusy.add(k);render();
+    let p=null;
+    if(sample){try{p=await claudePlan(i)}catch(e){if(e&&e.code==='not_granted'){sample=null;$('mode').textContent='内蔵の発想エンジンで生成します'}}}
+    i.plan=p||localPlan(i);
+    planBusy.delete(k);
+    const f=favs.find(x=>key(x)===k);if(f){f.plan=i.plan;store.set('hy-favs',favs)}
+  }
+  render();
+}
 function render(fresh){
   $('out').classList.toggle('fresh',!!fresh);
   const list=view==='fav'?favs:current;
@@ -207,14 +280,21 @@ function render(fresh){
   $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだお気に入りはありません。気になるアイデアの「☆ お気に入り」を押すとここに残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
 }
 const SAMPLE_REF=current;
+$('out').addEventListener('change',e=>{
+  const c=e.target.closest('input[data-step]');if(!c)return;
+  const k=c.closest('.idea').dataset.key,n=+c.dataset.step,d=new Set(done[k]||[]);
+  c.checked?d.add(n):d.delete(n);done[k]=[...d];store.set('hy-done',done);
+  c.closest('li').classList.toggle('done',c.checked);const pg=c.closest('.plan').querySelector('.prog');pg.firstChild.textContent=pg.firstChild.textContent.replace(/^\d+/,d.size);
+});
 $('tNew').onclick=()=>{view='new';render()};$('tFav').onclick=()=>{view='fav';render()};
 
 $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
   if(b.dataset.a==='fav'){const at=favs.findIndex(f=>key(f)===k);at>=0?favs.splice(at,1):favs.unshift(i);store.set('hy-favs',favs);render()}
-  if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n初期費用: ${i.cost}\n月商の目安: ${i.monthly}\n最初の一歩: ${i.firstStep}\n注意点: ${i.risk}`;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
+  if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n初期費用: ${i.cost}\n月商の目安: ${i.monthly}\n注意点: ${i.risk}`+(i.plan?`\n\n■ファーストアクション（ゴール: ${i.plan.goal}）\n`+i.plan.steps.map(s=>`・${s.when}: ${s.do}`).join('\n')+(i.plan.check.length?`\n始める前に確認: ${i.plan.check.join(' / ')}`:''):`\n最初の一歩: ${i.firstStep}`);try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
   if(b.dataset.a==='more'){generate(i)}
+  if(b.dataset.a==='plan'&&!planBusy.has(k)){togglePlan(i)}
 });
 
 /* built-in engine: weight patterns by selected priorities and wildness */
