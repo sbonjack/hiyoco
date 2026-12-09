@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hiyoco アイデア孵化器</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、事業アイデアがカードとして孵化する。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして孵化する。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -58,10 +58,10 @@ input[type=range]{width:100%;accent-color:var(--beak);height:32px}
 @media(prefers-reduced-motion:reduce){.fresh .idea{animation:none}}
 .idea h3{font-size:21px;margin:0}
 .pitch{margin:0;font-weight:700}
-dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:4px 10px;font-size:14px}
 dt{color:var(--mute);white-space:nowrap}dd{margin:0}
-.fit{display:grid;gap:5px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
-.fit div{display:grid;grid-template-columns:9em minmax(0,1fr) 1.6em;align-items:center;gap:8px}
+.fit{display:grid;grid-template-columns:auto minmax(40px,1fr) 1.6em;align-items:center;gap:5px 8px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+.fit div{display:contents}
 .bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;background:var(--yolk);border-radius:9px}
 .fit b{text-align:right;font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
@@ -79,7 +79,7 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
 <header class="hero">
   <div>
     <h1><span class="nb">アイデア孵化器</span> <span class="nb">hiyoco</span></h1>
-    <p>キーワードと、あなたが大事にしたいことを選んでください。条件に合う新しいビジネスのタネが孵ります。キーワードは空でも大丈夫。</p>
+    <p>キーワードと、あなたが大事にしたいことを選んでください。一人〜少人数で始められるスモールビジネスのタネが、初期費用と月商の目安つきで孵ります。キーワードは空でも大丈夫。</p>
   </div>
   <svg class="chick" viewBox="0 0 240 200" aria-hidden="true">
     <ellipse cx="124" cy="196" rx="92" ry="10" fill="#2b1d0e" opacity=".14"/>
@@ -136,43 +136,43 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
 <script>
 {
 const PRI=[
- {k:'cheap',l:'少ない資金で始めたい'},{k:'fast',l:'早く収益化したい'},{k:'scale',l:'大きく伸ばしたい'},
- {k:'social',l:'社会の役に立ちたい'},{k:'solo',l:'一人でできる'},{k:'side',l:'副業として'},
- {k:'local',l:'地域に根ざす'},{k:'tech',l:'テクノロジーを使う'},{k:'eco',l:'環境にやさしい'},
+ {k:'cheap',l:'少ない資金で始めたい'},{k:'fast',l:'早く収益化したい'},{k:'stable',l:'常連で安定させたい'},
+ {k:'social',l:'地域や人の役に立ちたい'},{k:'solo',l:'一人でできる'},{k:'side',l:'副業として'},
+ {k:'local',l:'地元に根ざす'},{k:'online',l:'ネットで完結'},{k:'eco',l:'環境にやさしい'},
  {k:'fun',l:'自分が楽しめる'},{k:'lowrisk',l:'リスクを抑えたい'},{k:'unique',l:'他にない独自性'}];
 const LBL=Object.fromEntries(PRI.map(p=>[p.k,p.l]));
-const DOMAINS=['ペット','子育て','高齢者','地方の空き家','睡眠','サウナ','古着','留学生','農家','中小企業の経理','ひとり暮らし','推し活','介護職','釣り','防災','コーヒー','ボードゲーム','保護猫','在宅ワーカー','銭湯','発酵食品','中古楽器','受験生','キャンプ'];
-/* each pattern: name, pitch, target, revenue, step, risk, scores 0-5 per priority, wild level 0-4 */
+const DOMAINS=['ペット','空き家','サウナ','古着','野菜','パン','推し活','花','釣り','防災グッズ','コーヒー','ボードゲーム','保護猫','銭湯','発酵食品','中古楽器','キャンプ','着物','自転車','日本酒','盆栽','焼き菓子','文房具','レコード','ハーブ'];
+/* small-business patterns: n name, p pitch, t target, r revenue, c start cost, m monthly sales, s first step, x risk, w wildness 0-4, sc fit 0-5 */
 const PAT=[
- {n:'{k}の定期便',p:'{k}好きが毎月ワクワクできるセレクトを届けるサブスク。',t:'{k}に関心はあるが選ぶ時間がない人',r:'月額課金（2,980円〜）',s:'SNSで予約を30人集めてから初回を手作業で発送する',x:'在庫と解約率',w:1,sc:{cheap:3,fast:4,scale:3,social:1,solo:4,side:4,local:1,tech:1,eco:1,fun:4,lowrisk:3,unique:2}},
- {n:'{k}マッチング',p:'{k}で困っている人と、助けられる人を地域でつなぐ掲示板アプリ。',t:'{k}の担い手不足に悩む人と、空き時間のある人',r:'成約手数料10〜15%',s:'LINEオープンチャットで手動マッチングを1か月回す',x:'最初の利用者集め（鶏と卵問題）',w:2,sc:{cheap:3,fast:2,scale:5,social:4,solo:2,side:2,local:4,tech:4,eco:2,fun:2,lowrisk:3,unique:3}},
- {n:'{k}体験ワークショップ',p:'{k}を週末2時間で体験できる少人数の講座。',t:'新しい趣味を探している20〜40代',r:'参加費（1人4,000円前後）と物販',s:'レンタルスペースで初回6名の体験会を開く',x:'集客が季節に左右される',w:0,sc:{cheap:4,fast:5,scale:1,social:2,solo:4,side:5,local:5,tech:0,eco:2,fun:5,lowrisk:5,unique:2}},
- {n:'AI {k}コンシェルジュ',p:'{k}についての相談にAIが24時間答え、必要なら専門家に引き継ぐ。',t:'{k}について誰に聞けばいいか分からない人',r:'フリーミアム＋専門家相談の紹介料',s:'よくある質問50件を集め、ノーコードで試作して10人に使ってもらう',x:'回答の正確さと責任範囲',w:2,sc:{cheap:3,fast:2,scale:5,social:3,solo:4,side:3,local:0,tech:5,eco:1,fun:3,lowrisk:2,unique:3}},
- {n:'{k}のアップサイクル工房',p:'捨てられる{k}まわりの素材を、欲しくなる商品に作り変える。',t:'環境意識が高く、一点ものが好きな人',r:'商品販売とオーダーメイド',s:'廃材を10点仕入れて試作し、ハンドメイドサイトに出品する',x:'素材の安定調達',w:2,sc:{cheap:4,fast:3,scale:1,social:4,solo:4,side:4,local:3,tech:0,eco:5,fun:4,lowrisk:4,unique:4}},
- {n:'{k}専門の代行サービス',p:'面倒な{k}関連の手続きや作業を丸ごと引き受ける。',t:'忙しい共働き世帯や中小企業',r:'作業単価＋月額プラン',s:'知人3人の依頼を格安で受けて作業マニュアルを作る',x:'作業者の確保と品質のばらつき',w:0,sc:{cheap:5,fast:5,scale:2,social:2,solo:3,side:4,local:4,tech:1,eco:1,fun:1,lowrisk:5,unique:1}},
- {n:'{k}データ見える化',p:'{k}に関するバラバラな情報を集め、比較・予測できるダッシュボードにする。',t:'{k}に関わる事業者や自治体',r:'法人向けSaaS（月3〜10万円）',s:'業界の人5人に今の困りごとをヒアリングする',x:'データの入手と営業期間の長さ',w:1,sc:{cheap:2,fast:1,scale:5,social:3,solo:3,side:1,local:2,tech:5,eco:2,fun:2,lowrisk:2,unique:3}},
- {n:'{k}シェアスペース',p:'{k}のための道具と場所を、時間単位で借りられるようにする。',t:'{k}をやりたいが自宅に場所がない人',r:'時間貸し＋会員プラン',s:'週末だけ既存店舗を間借りして需要を測る',x:'初期の家賃・設備費',w:1,sc:{cheap:1,fast:3,scale:2,social:3,solo:2,side:2,local:5,tech:1,eco:4,fun:4,lowrisk:2,unique:2}},
- {n:'{k}コミュニティ運営',p:'{k}好きが集まる有料オンラインコミュニティとオフ会。',t:'周りに{k}仲間がいない人',r:'月額会費（980円〜）とイベント参加費',s:'Xで{k}の発信を続け、無料Discordを立ち上げる',x:'運営者の熱量に依存する',w:1,sc:{cheap:5,fast:3,scale:3,social:3,solo:5,side:5,local:1,tech:2,eco:1,fun:5,lowrisk:5,unique:2}},
- {n:'{k}×旅行のツアー',p:'{k}をテーマに地方をめぐる、少人数の体験型ツアー。',t:'ありきたりな観光に飽きた人、訪日客',r:'ツアー代金（1泊2日 3〜5万円）',s:'旅行会社と組んでモニターツアーを1本催行する',x:'天候・催行人数のリスク',w:2,sc:{cheap:2,fast:3,scale:2,social:3,solo:2,side:3,local:5,tech:1,eco:3,fun:5,lowrisk:2,unique:4}},
- {n:'{k}の逆張りブランド',p:'業界の常識を一つひっくり返した{k}ブランドを立ち上げる。',t:'既存の{k}商品にうんざりしている層',r:'D2C販売とコラボ',s:'「常識の逆」を3案つくり、SNSで反応が一番大きいものを試作する',x:'話題性が一過性で終わる',w:4,sc:{cheap:2,fast:2,scale:4,social:1,solo:3,side:2,local:1,tech:1,eco:2,fun:5,lowrisk:1,unique:5}},
- {n:'{k}ゲーミフィケーション',p:'{k}をゲームにして、続けると報酬がもらえる仕組みにする。',t:'{k}を続けたいのに三日坊主になる人',r:'アプリ課金と企業スポンサー',s:'紙のスタンプカードで2週間の実験をする',x:'飽きられる速さ',w:3,sc:{cheap:3,fast:1,scale:5,social:3,solo:3,side:2,local:1,tech:5,eco:2,fun:5,lowrisk:2,unique:4}},
- {n:'{k}の移動販売',p:'軽トラ1台で{k}を必要な場所まで届けに行く。',t:'買い物に出づらい地域の住民',r:'売上＋自治体の委託',s:'商店街の空き地で週1回、3か月出店する',x:'車両費と天候',w:1,sc:{cheap:3,fast:4,scale:1,social:5,solo:4,side:3,local:5,tech:0,eco:2,fun:3,lowrisk:3,unique:3}},
- {n:'{k}の学び直し講座',p:'大人が{k}を体系的に学べる、短期集中のオンライン講座。',t:'キャリアに{k}の知識を足したい社会人',r:'受講料（3〜8万円）と法人研修',s:'無料ウェビナーを開いて、受講希望者リストを作る',x:'講師の信頼性の示し方',w:0,sc:{cheap:5,fast:4,scale:4,social:3,solo:4,side:4,local:0,tech:2,eco:1,fun:3,lowrisk:4,unique:2}},
- {n:'{k}の匿名相談所',p:'{k}について身近な人に言えない悩みを、匿名で聞いてもらえる場。',t:'{k}のことで孤立しがちな人',r:'寄付・相談料・自治体連携',s:'週1回の夜にオンライン相談枠を試験的に開く',x:'相談員の負担と継続資金',w:2,sc:{cheap:4,fast:1,scale:2,social:5,solo:3,side:3,local:3,tech:2,eco:1,fun:2,lowrisk:4,unique:3}},
- {n:'{k}の未来予報',p:'{k}の価格や混雑を予測し、ベストなタイミングを通知する。',t:'{k}でいつも損をしている気がする人',r:'有料プランとアフィリエイト',s:'過去データを手で集め、予測をメルマガで配って精度を測る',x:'予測が外れたときの信頼低下',w:3,sc:{cheap:3,fast:2,scale:5,social:1,solo:4,side:3,local:0,tech:5,eco:2,fun:3,lowrisk:2,unique:4}},
- {n:'{k}の物々交換市',p:'お金を使わず{k}を交換できる、ポイント制の交換会。',t:'モノを捨てたくない節約志向の家族',r:'出店料と協賛',s:'公民館で第1回の交換会を開く',x:'収益の薄さ',w:2,sc:{cheap:5,fast:2,scale:2,social:4,solo:3,side:4,local:5,tech:1,eco:5,fun:4,lowrisk:5,unique:3}},
- {n:'{k}のための保険・保証',p:'{k}ならではのトラブルを小口で保証するプラン。',t:'{k}に挑戦したいが失敗が怖い人',r:'保証料（月数百円）',s:'既存の保険代理店と組んで需要を聞く',x:'法規制と損失リスク',w:3,sc:{cheap:1,fast:1,scale:5,social:3,solo:1,side:1,local:1,tech:3,eco:1,fun:1,lowrisk:1,unique:5}},
- {n:'{k}劇場',p:'{k}を題材にした演劇・ライブ・展示を組み合わせた没入型イベント。',t:'体験にお金を使う若い層',r:'チケット販売とグッズ',s:'小劇場で30分の試作公演を2回打つ',x:'動員の読めなさ',w:4,sc:{cheap:2,fast:3,scale:2,social:2,solo:1,side:2,local:4,tech:1,eco:1,fun:5,lowrisk:1,unique:5}},
- {n:'{k}のお試しレンタル',p:'買う前に{k}関連の道具を1週間試せるレンタルサービス。',t:'高い買い物で失敗したくない人',r:'レンタル料と購入時の紹介料',s:'自分の手持ち品3点をメルカリ相場で貸し出してみる',x:'破損と返却遅れ',w:1,sc:{cheap:3,fast:4,scale:3,social:2,solo:4,side:4,local:2,tech:2,eco:5,fun:3,lowrisk:3,unique:2}}];
+ {n:'{k}の定期便',p:'{k}好きに、店主が選んだセットを毎月届ける小さなサブスク。',t:'{k}に関心はあるが選ぶ時間がない人',r:'月額2,980円〜の定期購入',c:'5〜20万円',m:'30〜60万円（会員150人）',s:'SNSで予約を30人集めてから初回を手作業で発送する',x:'在庫の持ちすぎと解約',w:1,sc:{cheap:4,fast:4,stable:5,social:1,solo:5,side:4,local:1,online:5,eco:1,fun:4,lowrisk:3,unique:2}},
+ {n:'{k}体験ワークショップ',p:'{k}を週末2時間で体験できる、6〜8名の少人数講座。',t:'新しい趣味を探している20〜40代',r:'参加費1人4,000円前後と材料の物販',c:'3〜10万円',m:'15〜40万円（月6回開催）',s:'レンタルスペースで初回6名の体験会を開く',x:'季節で集客が揺れる',w:0,sc:{cheap:5,fast:5,stable:3,social:2,solo:4,side:5,local:5,online:0,eco:2,fun:5,lowrisk:5,unique:2}},
+ {n:'{k}のアップサイクル工房',p:'捨てられる{k}まわりの素材を、欲しくなる一点ものに作り変える。',t:'一点ものが好きで環境意識の高い人',r:'商品販売とオーダーメイド',c:'5〜15万円',m:'10〜30万円',s:'素材を10点集めて試作し、ハンドメイドサイトに出品する',x:'素材の安定調達',w:2,sc:{cheap:4,fast:3,stable:2,social:4,solo:5,side:4,local:3,online:4,eco:5,fun:4,lowrisk:4,unique:4}},
+ {n:'{k}のお助け代行',p:'面倒な{k}関連の作業を、近所の人に代わって丸ごと引き受ける。',t:'忙しい共働き世帯や高齢の方',r:'1回3,000〜8,000円＋月額プラン',c:'0〜5万円',m:'20〜50万円',s:'知人3人の依頼を格安で受けて作業手順をまとめる',x:'体力勝負で上限が見えやすい',w:0,sc:{cheap:5,fast:5,stable:4,social:4,solo:4,side:4,local:5,online:0,eco:1,fun:2,lowrisk:5,unique:1}},
+ {n:'{k}の間借りカフェ',p:'既存のお店の定休日を借りて、{k}をテーマにした一日だけのカフェを開く。',t:'{k}好きと近所のカフェ好き',r:'飲食売上（客単価1,500円）',c:'5〜20万円',m:'10〜30万円（週1営業）',s:'定休日を貸してくれる店を3軒あたる',x:'営業許可と食品衛生の準備',w:1,sc:{cheap:3,fast:4,stable:3,social:2,solo:3,side:5,local:5,online:0,eco:2,fun:5,lowrisk:4,unique:3}},
+ {n:'{k}つながりの会員制サークル',p:'{k}好きが集まるオンライン部屋と月1回のオフ会。',t:'周りに{k}仲間がいない人',r:'月額980円の会費とイベント参加費',c:'0〜3万円',m:'5〜20万円（会員100人）',s:'Xで{k}の発信を続け、無料Discordを立ち上げる',x:'主宰者の熱量に依存する',w:1,sc:{cheap:5,fast:3,stable:4,social:3,solo:5,side:5,local:1,online:5,eco:1,fun:5,lowrisk:5,unique:2}},
+ {n:'{k}さんぽツアー',p:'{k}をテーマに地元を2〜3時間で歩いてめぐる案内付きの小さなツアー。',t:'ありきたりな観光に飽きた人や訪日客',r:'1人5,000〜8,000円の参加費',c:'1〜5万円',m:'10〜30万円',s:'知人6人とモニターツアーを回して所要時間を測る',x:'天候と催行人数',w:2,sc:{cheap:5,fast:4,stable:2,social:3,solo:4,side:4,local:5,online:0,eco:4,fun:5,lowrisk:4,unique:4}},
+ {n:'{k}の移動販売',p:'軽バン1台で{k}を必要な場所まで届けに行く。',t:'買い物に出づらい地域の住民',r:'物販売上と出店先からの依頼料',c:'30〜150万円',m:'30〜60万円',s:'商店街の空き地で週1回、3か月出店する',x:'車両費と天候',w:1,sc:{cheap:2,fast:4,stable:4,social:5,solo:4,side:3,local:5,online:0,eco:2,fun:3,lowrisk:3,unique:3}},
+ {n:'{k}のオンライン講座',p:'{k}のコツを動画と少人数の添削で教える、4週間の講座。',t:'{k}を独学で挫折した社会人',r:'受講料2〜5万円',c:'0〜5万円',m:'20〜50万円（月10人）',s:'無料のオンライン説明会を開いて受講希望者を集める',x:'信頼してもらうまでの実績づくり',w:0,sc:{cheap:5,fast:4,stable:3,social:3,solo:5,side:5,local:0,online:5,eco:2,fun:3,lowrisk:5,unique:2}},
+ {n:'{k}のお試しレンタル',p:'買う前に{k}の道具を1週間試せるレンタル。',t:'高い買い物で失敗したくない人',r:'1週間1,500〜4,000円のレンタル料',c:'10〜30万円',m:'10〜25万円',s:'手持ちの3点をフリマアプリの相場で貸し出してみる',x:'破損と返却遅れ',w:1,sc:{cheap:3,fast:4,stable:3,social:2,solo:5,side:5,local:2,online:4,eco:5,fun:3,lowrisk:3,unique:2}},
+ {n:'{k}の物々交換会',p:'お金を使わず{k}を交換できる、ポイント制の交換会を月1回開く。',t:'モノを捨てたくない節約志向の家族',r:'出店料と入場料、協賛',c:'1〜3万円',m:'5〜15万円',s:'公民館で第1回の交換会を開く',x:'収益の薄さ',w:2,sc:{cheap:5,fast:2,stable:3,social:5,solo:3,side:5,local:5,online:0,eco:5,fun:4,lowrisk:5,unique:3}},
+ {n:'{k}の逆張り屋さん',p:'業界の常識を一つひっくり返した{k}の小さなブランドを立ち上げる。',t:'今の{k}商品にうんざりしている人',r:'ネットショップでの直販とポップアップ',c:'10〜50万円',m:'10〜50万円',s:'「常識の逆」を3案つくり、SNSで反応が一番大きいものを試作する',x:'話題が一過性で終わる',w:4,sc:{cheap:2,fast:2,stable:2,social:1,solo:4,side:3,local:1,online:5,eco:2,fun:5,lowrisk:1,unique:5}},
+ {n:'{k}の出張サービス',p:'{k}の道具一式を持ってお客さんの家や職場に出向く。',t:'外出しづらい人や福利厚生を探す会社',r:'1回1〜3万円の出張料',c:'5〜20万円',m:'20〜60万円',s:'知り合いの会社に1回無料で出張して感想をもらう',x:'移動時間で件数が頭打ちになる',w:1,sc:{cheap:4,fast:4,stable:3,social:3,solo:5,side:4,local:4,online:0,eco:2,fun:4,lowrisk:4,unique:3}},
+ {n:'{k}のよろず相談所',p:'{k}について身近な人に聞けないことを、気軽に相談できる窓口。',t:'{k}のことで一人で悩んでいる人',r:'30分3,000円の相談料と紹介料',c:'0〜3万円',m:'10〜30万円',s:'週1回の夜にオンライン相談枠を試験的に開く',x:'相談の範囲と責任の線引き',w:2,sc:{cheap:5,fast:3,stable:3,social:5,solo:5,side:5,local:3,online:4,eco:1,fun:2,lowrisk:4,unique:3}},
+ {n:'{k}の小さな専門店',p:'{k}だけを扱う、店主の目利きが光る3坪のお店。',t:'こだわりの{k}を探している人',r:'物販売上（粗利40%前後）',c:'100〜300万円',m:'60〜120万円',s:'まずマルシェに月2回出店して売れ筋を見極める',x:'家賃と在庫の固定費',w:0,sc:{cheap:1,fast:2,stable:4,social:2,solo:4,side:1,local:5,online:1,eco:2,fun:5,lowrisk:2,unique:3}},
+ {n:'{k}の手作りキット',p:'{k}を家で作れる材料と手順書のセットを販売する。',t:'おうち時間を楽しみたい親子や大人',r:'キット1セット2,500〜5,000円',c:'5〜15万円',m:'10〜40万円',s:'試作キットを10セット作り、知人に有料で試してもらう',x:'作り方の問い合わせ対応',w:1,sc:{cheap:4,fast:3,stable:3,social:2,solo:5,side:5,local:1,online:5,eco:3,fun:5,lowrisk:4,unique:3}},
+ {n:'{k}の写真・記録係',p:'{k}の大切な瞬間を撮影し、アルバムや動画にまとめる。',t:'思い出を残したいけれど撮る余裕のない人',r:'撮影1回2〜5万円＋アルバム代',c:'10〜30万円',m:'20〜50万円',s:'知人の{k}を3回無料で撮ってポートフォリオを作る',x:'週末に予約が偏る',w:2,sc:{cheap:3,fast:3,stable:2,social:3,solo:5,side:5,local:4,online:1,eco:2,fun:5,lowrisk:4,unique:4}},
+ {n:'{k}の朝活クラブ',p:'出勤前の1時間に{k}を一緒に楽しむ、早朝限定の集まり。',t:'朝の時間を有効に使いたい会社員',r:'月額3,000〜5,000円の会費',c:'0〜5万円',m:'10〜25万円',s:'近くの公園やカフェで2週間、無料の朝活を開く',x:'早起きの継続',w:3,sc:{cheap:5,fast:3,stable:5,social:3,solo:4,side:5,local:4,online:2,eco:3,fun:4,lowrisk:5,unique:4}},
+ {n:'{k}のおすそわけ便',p:'地元で余っている{k}を集め、欲しい人に小分けにして届ける。',t:'質のいいものを手頃に買いたい近所の家庭',r:'小分け販売と配達料',c:'3〜10万円',m:'15〜40万円',s:'近所の生産者やお店2軒から余剰分を引き取って売ってみる',x:'仕入れ量が読めない',w:2,sc:{cheap:4,fast:4,stable:3,social:4,solo:4,side:4,local:5,online:2,eco:5,fun:3,lowrisk:4,unique:3}},
+ {n:'{k}の夜だけ屋台',p:'金曜の夜だけ開く、{k}をテーマにした小さな屋台。',t:'仕事帰りにちょっと寄りたい人',r:'飲食売上（客単価1,200円）',c:'20〜60万円',m:'15〜40万円',s:'イベントの出店枠で3回試して、売れる品を絞る',x:'営業許可と場所探し',w:3,sc:{cheap:2,fast:4,stable:3,social:2,solo:4,side:5,local:5,online:0,eco:2,fun:5,lowrisk:3,unique:5}}];
 const SAMPLE={kw:'銭湯',pri:['local','fun','cheap'],ideas:[
- {name:'銭湯のアップサイクル工房',pitch:'廃業した銭湯のタイルや下駄箱札を、欲しくなる雑貨に作り変える。',target:'レトロ好きと地元のファン',revenue:'雑貨販売とオーダー品',firstStep:'閉業予定の銭湯2軒に素材を譲ってもらえるか聞く',risk:'素材の安定調達',fit:{local:4,fun:4,cheap:4}},
- {name:'銭湯×旅行のツアー',pitch:'一日で下町の名銭湯を3軒めぐり、湯上がりの食べ歩きまで案内する。',target:'訪日客とサウナ・銭湯好き',revenue:'ツアー代金（1人8,000円）',firstStep:'知人6人とモニターツアーを催行して所要時間を測る',risk:'天候と銭湯の定休日',fit:{local:5,fun:5,cheap:3}},
- {name:'銭湯コミュニティ運営',pitch:'「推し銭湯」を持つ人が集まり、湯巡りの記録とオフ会を楽しむ会員制コミュニティ。',target:'周りに銭湯仲間がいない人',revenue:'月額会費（780円）とイベント参加費',firstStep:'無料Discordを立ち上げて、月1回の湯巡りを始める',risk:'運営者の熱量に依存する',fit:{local:3,fun:5,cheap:5}}]};
+ {name:'銭湯さんぽツアー',pitch:'下町の名銭湯を3軒めぐり、湯上がりの食べ歩きまで案内する半日ツアー。',target:'訪日客とサウナ・銭湯好き',revenue:'1人8,000円の参加費（入浴料込み）',cost:'1〜3万円',monthly:'15〜30万円（月8回催行）',firstStep:'知人6人とモニターツアーを回して所要時間を測る',risk:'天候と銭湯の定休日',fit:{local:5,fun:5,cheap:5}},
+ {name:'銭湯の間借りカフェ',pitch:'営業前の銭湯ロビーを借りて、湯上がり向けのドリンクと軽食を出す。',target:'常連客と近所の若い世代',revenue:'飲食売上（客単価900円）と銭湯への場所代分配',cost:'10〜20万円',monthly:'15〜25万円',firstStep:'馴染みの銭湯に週1回の試験営業を相談する',risk:'営業許可と銭湯側の手間',fit:{local:5,fun:4,cheap:3}},
+ {name:'銭湯つながりの会員制サークル',pitch:'「推し銭湯」を持つ人が湯巡りの記録を共有し、月1回一緒に入りに行く。',target:'周りに銭湯仲間がいない人',revenue:'月額780円の会費とイベント参加費',cost:'0〜1万円',monthly:'5〜15万円（会員120人）',firstStep:'無料Discordを立ち上げて、月1回の湯巡りを始める',risk:'主宰者の熱量に依存する',fit:{local:3,fun:5,cheap:5}}]};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let sel=new Set(store.get('hy-pri',['cheap','fun']));
+let sel=new Set(store.get('hy-pri',['cheap','fun']).filter(k=>PRI.some(p=>p.k===k)));
 let favs=store.get('hy-favs',[]);
 let current=SAMPLE.ideas.map(i=>({...i,kw:SAMPLE.kw}));
 let view='new',sample=null,busy=false;
@@ -194,7 +194,7 @@ function card(i){
   const fit=Object.entries(i.fit||{}).filter(([k])=>LBL[k]).map(([k,v])=>{const n=Math.max(0,Math.min(5,Math.round(+v||0)));return `<div><span>${esc(LBL[k])}</span><span class="bar"><i style="width:${n*20}%"></i></span><b>${n}</b></div>`}).join('');
   return `<article class="idea" data-key="${esc(key(i))}">
 <h3>${esc(i.name)}</h3><p class="pitch">${esc(i.pitch)}</p>
-<dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>最初の一歩</dt><dd>${esc(i.firstStep)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
+<dl><dt>誰のため</dt><dd>${esc(i.target)}</dd><dt>稼ぎ方</dt><dd>${esc(i.revenue)}</dd><dt>初期費用</dt><dd>${esc(i.cost)}</dd><dt>月商の目安</dt><dd>${esc(i.monthly)}</dd><dt>最初の一歩</dt><dd>${esc(i.firstStep)}</dd><dt>注意点</dt><dd>${esc(i.risk)}</dd></dl>
 ${fit?`<div class="fit" aria-label="重視ポイントとの相性（5点満点）">${fit}</div>`:''}
 <div class="acts"><button type="button" data-a="fav" aria-pressed="${isFav}">${isFav?'★ 保存済み':'☆ お気に入り'}</button><button type="button" data-a="copy">コピー</button>${view==='fav'?'':'<button type="button" data-a="more">これを深掘り</button>'}</div></article>`}
 function render(fresh){
@@ -213,7 +213,7 @@ $('out').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
   if(b.dataset.a==='fav'){const at=favs.findIndex(f=>key(f)===k);at>=0?favs.splice(at,1):favs.unshift(i);store.set('hy-favs',favs);render()}
-  if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n最初の一歩: ${i.firstStep}\n注意点: ${i.risk}`;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
+  if(b.dataset.a==='copy'){const t=`【${i.name}】\n${i.pitch}\n誰のため: ${i.target}\n稼ぎ方: ${i.revenue}\n初期費用: ${i.cost}\n月商の目安: ${i.monthly}\n最初の一歩: ${i.firstStep}\n注意点: ${i.risk}`;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
   if(b.dataset.a==='more'){generate(i)}
 });
 
@@ -223,26 +223,26 @@ function local(kw,pri,wild,base){
   const scored=PAT.map(p=>{let s=pri.length?pri.reduce((a,q)=>a+p.sc[q],0)/pri.length:2.5;s-=Math.abs(p.w-wild)*.7;return{p,s:s+Math.random()*1.6}}).sort((a,b)=>b.s-a.s);
   const pick=base?scored.filter(x=>x.p.n.replace('{k}',k)!==base.name).slice(0,3):scored.slice(0,4);
   const f=s=>s.replaceAll('{k}',k);
-  const fitKeys=pri.length?pri:['cheap','fast','scale'];
-  return {kw:k,ideas:pick.map(({p})=>({kw:k,name:f(p.n),pitch:f(p.p),target:f(p.t),revenue:p.r,firstStep:f(p.s),risk:p.x,fit:Object.fromEntries(fitKeys.map(q=>[q,p.sc[q]]))}))};
+  const fitKeys=pri.length?pri:['cheap','fast','stable'];
+  return {kw:k,ideas:pick.map(({p})=>({kw:k,name:f(p.n),pitch:f(p.p),target:f(p.t),revenue:p.r,cost:p.c,monthly:p.m,firstStep:f(p.s),risk:p.x,fit:Object.fromEntries(fitKeys.map(q=>[q,p.sc[q]]))}))};
 }
 
 async function viaClaude(kw,pri,wild,base){
   const W=['手堅く実績のある','現実的な','少しひねりのある','意外性のある','常識外れで大胆な'][wild];
-  const keys=pri.length?pri:['cheap','fast','scale'];
-  const prompt=`あなたは日本の起業支援のプロです。新しいビジネスアイデアを日本語で提案してください。
+  const keys=pri.length?pri:['cheap','fast','stable'];
+  const prompt=`あなたは日本の起業支援のプロです。個人〜数人で始められるスモールビジネスのアイデアを日本語で提案してください。初期費用はおおむね300万円以内、大型の資金調達やIT大企業向けのスタートアップは対象外です。
 キーワード: ${kw||'（指定なし。意外な分野を自由に選んでください）'}
 本人が重視すること: ${pri.length?pri.map(k=>LBL[k]).join('、'):'特になし'}
 発想の方向性: ${W}アイデア
 ${base?`次のアイデアを深掘りし、派生・発展させた別案を3つ出してください: ${base.name}（${base.pitch}）`:'互いに異なるアイデアを4つ出してください。'}
-具体的な顧客、価格の目安、明日できる一歩を含めてください。
-JSONのみで答えてください: {"keyword":"使った分野","ideas":[{"name":"20字以内の名前","pitch":"60字以内の一文","target":"具体的な顧客","revenue":"収益モデルと価格の目安","firstStep":"最初の一歩","risk":"最大の注意点","fit":{${keys.map(k=>`"${k}":0〜5の整数`).join(',')}}}]}
+具体的な顧客、価格、初期費用と月商の現実的な目安、明日できる一歩を含めてください。
+JSONのみで答えてください: {"keyword":"使った分野","ideas":[{"name":"20字以内の名前","pitch":"60字以内の一文","target":"具体的な顧客","revenue":"収益モデルと価格","cost":"初期費用の目安（例: 5〜20万円）","monthly":"月商の目安と前提（例: 20〜40万円（会員100人））","firstStep":"最初の一歩","risk":"最大の注意点","fit":{${keys.map(k=>`"${k}":0〜5の整数`).join(',')}}}]}
 fitのキーの意味: ${keys.map(k=>k+'='+LBL[k]).join('、')}`;
   let v;
   try{v=await sample.json(prompt,{modelTier:'default'})}catch(e){if(e&&e.text){v=JSON.parse(e.text.slice(e.text.indexOf('{'),e.text.lastIndexOf('}')+1))}else throw e}
   if(!v||!Array.isArray(v.ideas)||!v.ideas.length)throw {code:'bad'};
   const k=String(v.keyword||kw||'');
-  return {kw:k,ideas:v.ideas.slice(0,4).map(i=>({kw:k,name:String(i.name||''),pitch:String(i.pitch||''),target:String(i.target||''),revenue:String(i.revenue||''),firstStep:String(i.firstStep||''),risk:String(i.risk||''),fit:i.fit&&typeof i.fit==='object'?i.fit:{}}))};
+  return {kw:k,ideas:v.ideas.slice(0,4).map(i=>({kw:k,name:String(i.name||''),pitch:String(i.pitch||''),target:String(i.target||''),revenue:String(i.revenue||''),cost:String(i.cost||''),monthly:String(i.monthly||''),firstStep:String(i.firstStep||''),risk:String(i.risk||''),fit:i.fit&&typeof i.fit==='object'?i.fit:{}}))};
 }
 
 async function generate(base){
