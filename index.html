@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>hiyoco アイデア孵化器</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして孵化する。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<title>hiyoco ひらめき工房</title>
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -78,8 +78,8 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
 <body>
 <header class="hero">
   <div>
-    <h1><span class="nb">アイデア孵化器</span> <span class="nb">hiyoco</span></h1>
-    <p>キーワードと、あなたが大事にしたいことを選んでください。一人〜少人数で始められるスモールビジネスのタネが、初期費用と月商の目安つきで孵ります。キーワードは空でも大丈夫。</p>
+    <h1><span class="nb">ひらめき工房</span> <span class="nb">hiyoco</span></h1>
+    <p>キーワードと、あなたが大事にしたいことを選んでください。一人〜少人数で始められるスモールビジネスのタネが、初期費用と月商の目安つきで生まれます。キーワードは空でも大丈夫。</p>
   </div>
   <svg class="chick" viewBox="0 0 240 200" aria-hidden="true">
     <ellipse cx="124" cy="196" rx="92" ry="10" fill="#2b1d0e" opacity=".14"/>
@@ -115,19 +115,19 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
       <input type="range" id="wild" min="0" max="4" step="1" value="2">
       <div class="ends"><span>堅実</span><span>ふつう</span><span>奇抜</span></div>
     </div>
-    <button class="go" id="go" type="submit">アイデアを孵す</button>
+    <button class="go" id="go" type="submit">ピヨっとひらめく</button>
     <p class="mode" id="mode">内蔵の発想エンジンで生成します</p>
   </form>
 
   <section aria-live="polite">
     <div class="top">
-      <h2 id="ttl">孵ったアイデア</h2>
+      <h2 id="ttl">生まれたアイデア</h2>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tNew" aria-selected="true">新着</button>
         <button type="button" role="tab" id="tFav" aria-selected="false">お気に入り <span id="favN">0</span></button>
       </div>
     </div>
-    <p class="note" id="note">下は見本です。条件を選んで「アイデアを孵す」を押してください。</p>
+    <p class="note" id="note">下は見本です。条件を選んで「ピヨっとひらめく」を押してください。</p>
     <div id="err"></div>
     <div class="grid" id="out"></div>
   </section>
@@ -202,9 +202,9 @@ function render(fresh){
   const list=view==='fav'?favs:current;
   $('favN').textContent=favs.length;
   $('tNew').setAttribute('aria-selected',view==='new');$('tFav').setAttribute('aria-selected',view==='fav');
-  $('ttl').textContent=view==='fav'?'お気に入りのアイデア':'孵ったアイデア';
+  $('ttl').textContent=view==='fav'?'お気に入りのアイデア':'生まれたアイデア';
   $('note').style.display=view==='new'&&current===SAMPLE_REF?'':'none';
-  $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだお気に入りはありません。気になるアイデアの「☆ お気に入り」を押すとここに残ります。':'条件を選んで「アイデアを孵す」を押してください。'}</div>`;
+  $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだお気に入りはありません。気になるアイデアの「☆ お気に入り」を押すとここに残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
 }
 const SAMPLE_REF=current;
 $('tNew').onclick=()=>{view='new';render()};$('tFav').onclick=()=>{view='fav';render()};
@@ -248,7 +248,7 @@ fitのキーの意味: ${keys.map(k=>k+'='+LBL[k]).join('、')}`;
 async function generate(base){
   if(busy)return;busy=true;
   const kw=base?base.kw:$('kw').value.trim(),pri=[...sel],wild=+$('wild').value;
-  $('go').disabled=true;$('go').innerHTML='<span class="egg"></span>孵化中…';$('err').innerHTML='';
+  $('go').disabled=true;$('go').innerHTML='<span class="egg"></span>ひらめき中…';$('err').innerHTML='';
   view='new';
   let res;
   if(sample){try{res=await viaClaude(kw,pri,wild,base)}catch(e){
@@ -258,7 +258,7 @@ async function generate(base){
   current=res.ideas;
   if(!kw&&!base)$('err').innerHTML+=`<p class="err">キーワードなしなので「${esc(res.kw)}」の分野で考えました。</p>`;
   render(true);
-  $('go').disabled=false;$('go').textContent='アイデアを孵す';busy=false;
+  $('go').disabled=false;$('go').textContent='ピヨっとひらめく';busy=false;
   if(innerWidth<820)$('ttl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();hints();generate(null)});
