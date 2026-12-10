@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hiyoco ひらめき工房</title>
-<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認でき、「チャットで検討」でアイデアの内容をClaudeのチャットに渡して検討を続けられる。気に入ったアイデアにはハートをつけて、あとから一覧で見返せる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
+<meta name="claude:search" content="新しいビジネスアイデアを生み出すジェネレーター。キーワード（なしでも可）と、自分が重視すること（低資金、社会貢献、スケール性など）を選ぶと、一人〜少人数で始めるスモールビジネスのアイデアが、初期費用と月商の目安つきのカードとして生まれ、「最初の一歩」ボタンで今日から1か月のファーストアクションをチェックリストで確認でき、「チャットで検討」でアイデアの内容をClaudeのチャットに渡して検討を続けられる。気に入ったアイデアにはハートをつけて保存し、どの端末からでもあとから一覧で見返せる。黄色いひよこと卵をモチーフにした、アイデア出し・ブレインストーミング用のツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -162,6 +162,7 @@ dt{color:var(--mute);white-space:nowrap}dd{margin:0}
         <button type="button" role="tab" id="tFav" aria-selected="false"><span class="hn">♥</span> ハート <span id="favN">0</span></button>
       </div>
     </div>
+    <p class="note" id="sync" hidden>ハートはこのブラウザに保存されています。</p>
     <p class="note" id="note">下は見本です。条件を選んで「ピヨっとひらめく」を押してください。</p>
     <div id="err"></div>
     <div class="grid" id="out"></div>
@@ -213,6 +214,36 @@ let current=SAMPLE.ideas.map(i=>({...i,kw:SAMPLE.kw}));
 let view='new',sample=null,busy=false;
 const open=new Set(),planBusy=new Set();
 let done=store.get('hy-done',{});
+/* hearts: kept in this browser, and in the viewer's private db area when signed in */
+let fdb=null,lastT=0;
+const fid=k=>{let h=2166136261;for(const c of k){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(36)+k.length.toString(36)};
+const plain=o=>JSON.parse(JSON.stringify(o));
+function cacheFavs(){store.set('hy-favs',favs)}
+function putFav(i){cacheFavs();if(!fdb)return;const k=key(i);lastT=Math.max(Date.now(),lastT+1);if(!i.t)i.t=lastT;
+  fdb.doc(fid(k)).set({idea:plain({...i}),done:done[k]||[],t:i.t}).catch(()=>syncNote('err'))}
+function dropFav(i){cacheFavs();if(fdb)fdb.doc(fid(key(i))).delete().catch(()=>syncNote('err'))}
+function syncNote(m){const el=$('sync');el.textContent=m==='cloud'?'ハートはあなたの Claude アカウントに保存され、どの端末から開いても残ります。':m==='err'?'アカウントへの保存に失敗しました。このブラウザには保存されています。':'ハートはこのブラウザに保存されています。'}
+async function startCloud(){
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!db||!user)return;
+  let uid;try{uid=await user.id()}catch(e){return}
+  if(!uid)return;
+  fdb=db.collection('data/users/'+uid);
+  let first=true;
+  const tm=setTimeout(()=>{if(first)syncNote('local')},10000);
+  fdb.onSnapshot(snap=>{
+    clearTimeout(tm);
+    const server=snap.docs.map(d=>{const v=d.data();return {...plain(v.idea||{}),t:v.t||0,_done:v.done||[]}}).filter(x=>x.name);
+    if(first&&!snap.metadata?.fromCache){
+      first=false;
+      if(!store.get('hy-moved',false)){const have=new Set(server.map(key));favs.filter(f=>!have.has(key(f))).reverse().forEach(f=>putFav(f));store.set('hy-moved',true);if(favs.some(f=>!have.has(key(f))))return}
+    }
+    if(first&&snap.metadata?.fromCache&&!server.length)return;
+    server.sort((a,b)=>b.t-a.t);
+    favs=server.map(({_done,...x})=>{if(_done.length)done[key(x)]=_done;return x});
+    store.set('hy-done',done);cacheFavs();syncNote('cloud');render();
+  },()=>syncNote('err'));
+}
 
 $('kw').value=store.get('hy-kw','');
 $('wild').value=store.get('hy-wild',2);
@@ -285,7 +316,7 @@ async function togglePlan(i){
     if(sample){try{p=await claudePlan(i)}catch(e){if(e&&e.code==='not_granted'){sample=null;$('mode').textContent='内蔵の発想エンジンで生成します'}}}
     i.plan=p||localPlan(i);
     planBusy.delete(k);
-    const f=favs.find(x=>key(x)===k);if(f){f.plan=i.plan;store.set('hy-favs',favs)}
+    const f=favs.find(x=>key(x)===k);if(f){f.plan=i.plan;putFav(f)}
   }
   render();
 }
@@ -295,7 +326,7 @@ function render(fresh){
   $('favN').textContent=favs.length;$('favN2').textContent=favs.length;
   $('tNew').setAttribute('aria-selected',view==='new');$('tFav').setAttribute('aria-selected',view==='fav');
   $('ttl').textContent=view==='fav'?'ハートをつけたアイデア':'生まれたアイデア';
-  $('note').style.display=view==='new'&&current===SAMPLE_REF?'':'none';
+  $('note').style.display=view==='new'&&current===SAMPLE_REF?'':'none';$('sync').hidden=view!=='fav';
   $('out').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${view==='fav'?'まだハートをつけたアイデアはありません。いいなと思ったアイデアの右上の♡を押すと、ここにいつでも見返せるように残ります。':'条件を選んで「ピヨっとひらめく」を押してください。'}</div>`;
 }
 const SAMPLE_REF=current;
@@ -305,7 +336,7 @@ function ideaText(i){return `【${i.name}】\n${i.pitch}\n誰のため: ${i.targ
 $('out').addEventListener('change',e=>{
   const c=e.target.closest('input[data-step]');if(!c)return;
   const k=c.closest('.idea').dataset.key,n=+c.dataset.step,d=new Set(done[k]||[]);
-  c.checked?d.add(n):d.delete(n);done[k]=[...d];store.set('hy-done',done);
+  c.checked?d.add(n):d.delete(n);done[k]=[...d];store.set('hy-done',done);{const f=favs.find(x=>key(x)===k);if(f)putFav(f)}
   c.closest('li').classList.toggle('done',c.checked);const pg=c.closest('.plan').querySelector('.prog');pg.firstChild.textContent=pg.firstChild.textContent.replace(/^\d+/,d.size);
 });
 $('hLink').onclick=()=>{view='fav';$('err').innerHTML='';render();$('ttl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -318,10 +349,10 @@ $('out').addEventListener('click',async e=>{
   const k=b.closest('.idea').dataset.key;const list=view==='fav'?favs:current;const i=list.find(x=>key(x)===k);if(!i)return;
   if(b.dataset.a==='fav'){
     const at=favs.findIndex(f=>key(f)===k);
-    if(at>=0){const [gone]=favs.splice(at,1);store.set('hy-favs',favs);
-      if(view==='fav'){$('err').innerHTML='<p class="err undo"><span>ハートを外しました</span><button type="button" id="undo">元に戻す</button></p>';$('undo').onclick=()=>{favs.splice(at,0,gone);store.set('hy-favs',favs);$('err').innerHTML='';render()}}
+    if(at>=0){const [gone]=favs.splice(at,1);dropFav(gone);
+      if(view==='fav'){$('err').innerHTML='<p class="err undo"><span>ハートを外しました</span><button type="button" id="undo">元に戻す</button></p>';$('undo').onclick=()=>{favs.splice(at,0,gone);putFav(gone);$('err').innerHTML='';render()}}
       render()}
-    else{const d=new Date();i.savedAt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;favs.unshift(i);store.set('hy-favs',favs);render();
+    else{const d=new Date();i.savedAt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;i.t=0;favs.unshift(i);putFav(i);render();
       const h=[...$('out').querySelectorAll('.idea')].find(x=>x.dataset.key===k)?.querySelector('.heart');if(h){h.classList.add('pop');h.focus()}}
   }
   if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(ideaText(i));b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='コピー',1600)}
@@ -376,6 +407,7 @@ async function generate(base){
 $('f').addEventListener('submit',e=>{e.preventDefault();hints();generate(null)});
 
 render();
+if(window.claude?.use){startCloud().catch(()=>{})}
 window.claude?.use?.('sample').then(s=>{if(s){sample=s;$('mode').textContent='Claude が条件に合わせて考えます'}}).catch(()=>{});
 }
 </script>
